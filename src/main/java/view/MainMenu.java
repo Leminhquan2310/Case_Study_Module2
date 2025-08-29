@@ -1,9 +1,10 @@
-package menu;
+package view;
 
-import management.AccountManagement;
-import management.MachineManagement;
-import management.OrderManagement;
-import management.ServiceManagement;
+import config.MachineConfig;
+import controller.AccountController;
+import controller.MachineController;
+import controller.OrderController;
+import controller.ServiceController;
 import model.Account;
 import model.Machine;
 import model.Order;
@@ -18,17 +19,17 @@ import java.util.List;
 
 
 public class MainMenu {
-    private final AccountManagement accountManage;
-    private final MachineManagement machineManage;
-    private final ServiceManagement serviceManage;
-    private final OrderManagement orderManage;
+    private final AccountController accountManage;
+    private final MachineController machineManage;
+    private final ServiceController serviceManage;
+    private final OrderController orderManage;
     private final InputHelper input;
 
     public MainMenu() {
-        accountManage = new AccountManagement();
-        machineManage = new MachineManagement();
-        serviceManage = new ServiceManagement();
-        orderManage = new OrderManagement();
+        accountManage = new AccountController();
+        machineManage = new MachineController();
+        serviceManage = new ServiceController();
+        orderManage = new OrderController();
         input = new InputHelper();
     }
 
@@ -40,13 +41,12 @@ public class MainMenu {
             boolean isLogged = accountManage.checkLogin(username, password);
             if (isLogged) {
                 System.out.println(ColorChar.getBlue("Đăng nhập thành công!!!\n"));
-                // gọi menu
                 handleSystem();
                 break;
             } else {
-                System.err.println(ColorChar.getRed("Đăng nhập thất bại"));
+                System.out.println(ColorChar.getRed("Đăng nhập thất bại"));
             }
-        } while (false);
+        } while (true);
     }
 
     public void handleSystem() {
@@ -106,7 +106,7 @@ public class MainMenu {
     }
 
     public void showAllMachines() {
-        List<Machine> list = machineManage.getAll();
+        List<Machine> list = machineManage.getAllMachines();
         System.out.println("------ Danh sách máy trong quán ------");
         for (int i = 0; i < list.size(); i++) {
             System.out.println((i + 1) + ". " + list.get(i));
@@ -152,7 +152,7 @@ public class MainMenu {
             } else {
                 System.out.println("Thông tin chi tiết: " + m
                         + " | Thời gian sử dụng: " + m.getUsageTime() + "(phút) | " +
-                        "Tiền tương ứng: " + (Machine.getPriceEachHour() / 60 * m.getUsageTime()));
+                        "Tiền tương ứng: " + (machineManage.getPriceEachHour() / 60 * m.getUsageTime()));
             }
             System.out.println();
         } catch (IndexOutOfBoundsException e) {
@@ -170,14 +170,14 @@ public class MainMenu {
             } else System.out.println(ColorChar.getRed("Tên này đã tồn tại - Vui lòng thử lại!"));
         }
         Machine machine = new Machine(name);
-        machineManage.add(machine);
+        machineManage.addMachine(machine);
         System.out.println(ColorChar.getBlue("Thêm máy vào danh sách thành công!\n"));
     }
 
     public void handleUpdateMachine() {
         String name;
         showAllMachines();
-        Machine machine = getChoiceIndexInList(machineManage.getAll(), "Nhập số máy muốn sửa: ", "Không tồn tại máy này!");
+        Machine machine = getChoiceIndexInList(machineManage.getAllMachines(), "Nhập số máy muốn sửa: ", "Không tồn tại máy này!");
         while (true) {
             name = input.inputString("Nhập tên máy mới: ");
             if (machineManage.isExistName(name)) {
@@ -188,20 +188,20 @@ public class MainMenu {
         }
 
         machine.setName(name);
-        machineManage.update(machine.getId(), machine);
+        machineManage.updateMachine(machine.getId(), machine);
         System.out.println(ColorChar.getBlue("Sửa thành công!"));
     }
 
     public void handleDeleteMachine() {
         showAllMachines();
-        Machine machine = getChoiceIndexInList(machineManage.getAll(), "Nhập số máy muốn xóa: ", "Không tồn tại máy này!");
+        Machine machine = getChoiceIndexInList(machineManage.getAllMachines(), "Nhập số máy muốn xóa: ", "Không tồn tại máy này!");
 
         while (true) { // confirm action delete
             System.out.println("Chắc chắn muốn xóa?");
             int choice = input.inputInt("Nhập 1 để xóa / 0 để hủy: ");
             if (choice == 1) {
                 // xóa
-                machineManage.delete(machine.getId());
+                machineManage.deleteMachine(machine.getId());
                 System.out.println(ColorChar.getBlue("Xóa thành công!"));
                 return;
             } else if (choice == 0) {
@@ -251,7 +251,7 @@ public class MainMenu {
         System.out.println("----- Thêm dịch vụ vào danh sách -----");
         String name = input.inputString("Nhập tên dịch vụ: ");
         double price = input.inputDouble("Nhập giá dịch vụ: ");
-        boolean isSuccess = serviceManage.add(new Service(name, price));
+        boolean isSuccess = serviceManage.addService(new Service(name, price));
         if (isSuccess) System.out.println(ColorChar.getBlue("Thêm dịch vụ vào danh sách thành công!\n"));
         else System.err.println("Thêm dịch vụ vào máy không thành công!\n");
     }
@@ -280,7 +280,7 @@ public class MainMenu {
     }
 
     public List<Service> showAllService() {
-        List<Service> services = serviceManage.getAll();
+        List<Service> services = serviceManage.getAllService();
         System.out.println("----- Danh sách dịch vụ -----");
         for (int i = 0; i < services.size(); i++) {
             System.out.println((i + 1) + ". " + services.get(i));
@@ -302,7 +302,7 @@ public class MainMenu {
         );
         if (s == null) return;
         machine.setServices(machine.getServices() + s.getPrice());
-        machineManage.update(machine.getId(), machine);
+        machineManage.updateMachine(machine.getId(), machine);
         System.out.println(ColorChar.getBlue("Thêm dịch vụ thành công"));
     }
 
@@ -315,9 +315,9 @@ public class MainMenu {
         if (machine == null) return;
         double totalAmount = (double) Math.round(machineManage.getBill(machine.getId()) * 10) / 10;
         Order order = new Order(machine.getId(), totalAmount, LocalDate.now());
-        orderManage.add(order);
+        orderManage.addOrder(order);
         double uTime = machine.getUsageTime();
-        double priceUnit = Machine.getPriceEachHour();
+        double priceUnit = MachineConfig.getPriceEachHour();
         DecimalFormat df = new DecimalFormat("#.#");
         System.out.println("Số tiền theo giờ ("
                 + (int) uTime + "phút x " + priceUnit + "vnđ/1h): "
@@ -372,7 +372,7 @@ public class MainMenu {
     }
 
     public void showAllAccount() {
-        List<Account> listAccount = accountManage.getAll();
+        List<Account> listAccount = accountManage.getAllAccount();
         System.out.println("---- Danh sách tài khoản -----");
         for (Account a : listAccount) {
             System.out.println(a);
@@ -397,7 +397,7 @@ public class MainMenu {
             System.out.println(ColorChar.getRed("Vui lòng nhập trường này!"));
         }
         Account account = new Account(user, pass);
-        accountManage.add(account);
+        accountManage.addAccount(account);
         System.out.println(ColorChar.getBlue("Thêm tài khoản thành công!"));
     }
 
@@ -406,8 +406,8 @@ public class MainMenu {
         Account account;
         showAllAccount();
         while (true) { // validate id account
-            Long id = input.inputLong("Chọn id tài khoản cần sửa");
-            account = accountManage.findOne(id);
+            Long id = input.inputLong("Chọn id tài khoản cần sửa: ");
+            account = accountManage.findOneAccount(id);
             if (account == null) {
                 System.out.println(ColorChar.getRed("Id không đúng - Vui lòng nhập lại"));
             } else {
@@ -440,7 +440,7 @@ public class MainMenu {
 
         account.setUsername(user);
         account.setPassword(pass);
-        accountManage.update(account.getId(), account);
+        accountManage.updateAccount(account.getId(), account);
         System.out.println(ColorChar.getBlue("Sửa tài khoản thành công!"));
     }
 
@@ -449,7 +449,7 @@ public class MainMenu {
         showAllAccount();
         while (true) { // validate id account
             id = input.inputLong("Chọn id tài khoản cần xóa: ");
-            Account account = accountManage.findOne(id);
+            Account account = accountManage.findOneAccount(id);
             if (account == null) {
                 System.out.println(ColorChar.getRed("Id không đúng - Vui lòng nhập lại"));
             } else {
@@ -462,7 +462,7 @@ public class MainMenu {
             int choice = input.inputInt("Nhập 1 để xóa / 0 để hủy: ");
             if (choice == 1) {
                 // xóa
-                accountManage.delete(id);
+                accountManage.deleteAccount(id);
                 System.out.println(ColorChar.getBlue("Xóa thành công!"));
                 return;
             } else if (choice == 0) {

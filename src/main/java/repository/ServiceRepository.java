@@ -1,57 +1,37 @@
-package management;
+package repository;
 
 import dto.DatabaseManager;
 import model.Service;
 
 import java.util.List;
 
-public class ServiceManagement extends DatabaseManager<Service>{
+public class ServiceRepository extends DatabaseManager<Service> {
     private List<Service> listServices;
 
-    public ServiceManagement() {
-        super("src/database/services.csv");
+    public ServiceRepository() {
+        super("src/main/resources/database/services.csv");
         this.listServices = readFile();
     }
 
-    private boolean isExistName(String name) {
-        for (Service s : listServices) {
-            if (s.getName().equals(name)) {
-                return true;
-            }
-        }
-        return false;
+    @Override
+    public void add(Service s) {
+        listServices.add(s);
+        writeFile(listServices);
     }
 
     @Override
-    public boolean add(Service s) {
-        if (!isExistName(s.getName())) {
-            listServices.add(s);
-            writeFile(listServices);
-            return true;
-        }
-        return false;
-    }
-
-    @Override
-    public boolean update(Long id, Service s) {
+    public Service update(Long id, Service s) {
         int index = findIndexById(id);
-        if (isExistName(s.getName())) {
-            listServices.set(index, s);
-            writeFile(listServices);
-            return true;
-        }
-        return false;
+        Service service = listServices.set(index, s);
+        writeFile(listServices);
+        return service;
     }
 
     @Override
-    public boolean delete(Long id) {
+    public void delete(Long id) {
         int index = findIndexById(id);
-        if (index != -1) {
-            listServices.remove(index);
-            writeFile(listServices);
-            return true;
-        }
-        return false;
+        listServices.remove(index);
+        writeFile(listServices);
     }
 
     @Override
@@ -89,5 +69,14 @@ public class ServiceManagement extends DatabaseManager<Service>{
     @Override
     public String getStringFromData(Service s) {
         return s.getId() + "," + s.getName() + "," + s.getPrice();
+    }
+
+    public boolean isExistName(String name) {
+        for (Service s : listServices) {
+            if (s.getName().equals(name)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

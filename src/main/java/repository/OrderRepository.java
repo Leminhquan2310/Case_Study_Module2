@@ -1,4 +1,4 @@
-package management;
+package repository;
 
 import dto.DatabaseManager;
 import model.Order;
@@ -6,28 +6,12 @@ import model.Order;
 import java.time.LocalDate;
 import java.util.List;
 
-public class OrderManagement extends DatabaseManager<Order> {
-    List<Order> listOrders;
+public class OrderRepository extends DatabaseManager<Order> {
+    private List<Order> listOrders;
 
-    public OrderManagement() {
-        super("src/database/orders.csv");
+    public OrderRepository() {
+        super("src/main/resources/database/orders.csv");
         listOrders = readFile();
-    }
-
-    public double getRevenueByDate(LocalDate from, LocalDate to) {
-        double sumRevenue = 0;
-        for (Order o : listOrders) {
-            int cpFrom = o.getCreatedAt().compareTo(from);
-            int cpTo = o.getCreatedAt().compareTo(to);
-            if (cpFrom >= 0 && cpTo <= 0) {
-                sumRevenue += o.getTotalAmount();
-            }
-        }
-        return sumRevenue;
-    }
-
-    public double getTotalRevenue() {
-        return listOrders.stream().mapToDouble(Order::getTotalAmount).sum();
     }
 
     @Override
@@ -46,35 +30,44 @@ public class OrderManagement extends DatabaseManager<Order> {
     }
 
     @Override
-    public boolean add(Order order) {
-        if (order == null) return false;
+    public void add(Order order) {
         listOrders.add(order);
         writeFile(listOrders);
-        return true;
     }
 
     @Override
-    public boolean update(Long id, Order order) {
-        return false;
+    public Order update(Long id, Order order) {
+        int index = findIndexById(id);
+        Order o = listOrders.set(index, order);
+        writeFile(listOrders);
+        return o;
     }
 
     @Override
-    public boolean delete(Long id) {
-        return false;
+    public void delete(Long id) {
+        int index = findIndexById(id);
+        listOrders.remove(index);
+        writeFile(listOrders);
     }
 
     @Override
     public List<Order> getAll() {
-        return List.of();
+        return listOrders;
     }
 
     @Override
     public Order findOne(Long id) {
+        for (Order o : listOrders) {
+            if (o.getId().equals(id)) return o;
+        }
         return null;
     }
 
     @Override
     public int findIndexById(Long id) {
-        return 0;
+        for (int i = 0; i < listOrders.size(); i++) {
+            if (listOrders.get(i).getId().equals(id)) return i;
+        }
+        return -1;
     }
 }

@@ -5,7 +5,6 @@ import util.ColorChar;
 import java.io.*;
 import java.time.Duration;
 import java.time.LocalDateTime;
-import java.time.LocalTime;
 import java.util.*;
 
 public class Machine {
@@ -14,17 +13,6 @@ public class Machine {
     private String status;
     private LocalDateTime timeStart;
     private double services;
-    public static double priceEachHour;
-
-    static {
-        File file = new File("src/database/data_unique.csv");
-        try (BufferedReader br = new BufferedReader(new FileReader(file))) {
-            String priceStr = br.readLine();
-            setPriceEachHour(Double.parseDouble(priceStr));
-        } catch (IOException e) {
-            System.out.println("Lỗi");
-        }
-    }
 
     public Machine(Long id, String name, String status, LocalDateTime timeStart, double services) {
         this.id = id;
@@ -43,8 +31,7 @@ public class Machine {
     }
 
     public int getUsageTime() {
-        Duration duration = Duration.between(this.getTimeStart(), LocalDateTime.now());
-        return (int) duration.toMinutes();
+        return (int) Duration.between(this.getTimeStart(), LocalDateTime.now()).toMinutes();
     }
 
     public Long getId() {
@@ -85,23 +72,6 @@ public class Machine {
 
     public void setServices(double services) {
         this.services = services;
-    }
-
-
-    public static double getPriceEachHour() {
-        return priceEachHour;
-    }
-
-    public static void setPriceEachHour(double priceEachHour) {
-        Machine.priceEachHour = priceEachHour;
-        try {
-            File file = new File("src/database/data_unique.csv");
-            BufferedWriter bw = new BufferedWriter(new FileWriter(file));
-            bw.write(priceEachHour + "");
-            bw.close();
-        } catch (IOException e) {
-            System.err.println("Lỗi ghi file");
-        }
     }
 
     @Override

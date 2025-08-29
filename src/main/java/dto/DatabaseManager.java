@@ -1,6 +1,6 @@
 package dto;
 
-import management.IManager;
+import repository.IManager;
 
 import java.io.*;
 import java.util.ArrayList;

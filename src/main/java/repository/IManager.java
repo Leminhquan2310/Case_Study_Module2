@@ -1,14 +1,14 @@
-package management;
+package repository;
 
 import java.util.List;
 
 public interface IManager<T> {
 
-    boolean add(T t);
+    void add(T t);
 
-    boolean update(Long id, T t);
+    T update(Long id, T t);
 
-    boolean delete(Long id);
+    void delete(Long id);
 
     List<T> getAll();
 

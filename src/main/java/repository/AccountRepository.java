@@ -1,34 +1,16 @@
-package management;
+package repository;
 
 import dto.DatabaseManager;
 import model.Account;
-import model.Service;
 
 import java.util.List;
 
-public class AccountManagement extends DatabaseManager<Account> {
+public class AccountRepository extends DatabaseManager<Account> {
     private List<Account> listAccounts;
 
-    public AccountManagement() {
-        super("src/database/accounts.csv");
+    public AccountRepository() {
+        super("src/main/resources/database/accounts.csv");
         listAccounts = readFile();
-    }
-
-    public boolean checkLogin(String username, String password) {
-        Account account = findByUsername(username);
-        if (account != null) {
-            // check password & return
-            return account.getPassword().equals(password);
-        } else {
-            return false;
-        }
-    }
-
-    public Account findByUsername(String username) {
-        for (Account a : listAccounts) {
-            if (a.getUsername().equals(username)) return a;
-        }
-        return null;
     }
 
     @Override
@@ -44,26 +26,24 @@ public class AccountManagement extends DatabaseManager<Account> {
     }
 
     @Override
-    public boolean add(Account account) {
+    public void add(Account account) {
         listAccounts.add(account);
         writeFile(listAccounts);
-        return true;
     }
 
     @Override
-    public boolean update(Long id, Account account) {
+    public Account update(Long id, Account account) {
         int index = findIndexById(id);
-        listAccounts.set(index, account);
+        Account a = listAccounts.set(index, account);
         writeFile(listAccounts);
-        return true;
+        return a;
     }
 
     @Override
-    public boolean delete(Long id) {
+    public void delete(Long id) {
         int index = findIndexById(id);
         listAccounts.remove(index);
         writeFile(listAccounts);
-        return true;
     }
 
     @Override
@@ -86,4 +66,12 @@ public class AccountManagement extends DatabaseManager<Account> {
         }
         return -1;
     }
+
+    public Account findByUsername(String username) {
+        for (Account a : listAccounts) {
+            if (a.getUsername().equals(username)) return a;
+        }
+        return null;
+    }
+
 }
